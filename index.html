@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Обо мне — Персональная страница</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --bg-elevated: #12141a;
+      --surface: #181b24;
+      --border: rgba(255, 255, 255, 0.06);
+      --text: #f4f5f7;
+      --text-muted: #8b92a5;
+      --accent-a: #6366f1;
+      --accent-b: #a855f7;
+      --accent-c: #22d3ee;
+      --gradient: linear-gradient(135deg, var(--accent-a), var(--accent-b), var(--accent-c));
+      --radius: 20px;
+      --radius-sm: 14px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Manrope", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .noise {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      opacity: 0.035;
+      z-index: 1000;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .glow-orb {
+      position: fixed;
+      width: 60vmax;
+      height: 60vmax;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glow-orb--1 {
+      top: -20vmax;
+      right: -15vmax;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.5), transparent 70%);
+    }
+
+    .glow-orb--2 {
+      bottom: -25vmax;
+      left: -20vmax;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.35), transparent 70%);
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 3.5rem 1.5rem 5rem;
+    }
+
+    @media (min-width: 768px) {
+      .wrap {
+        padding: 5rem 2rem 6rem;
+      }
+    }
+
+    /* Reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition:
+        opacity 0.9s var(--ease-out),
+        transform 0.9s var(--ease-out);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.08s; }
+    .reveal-delay-2 { transition-delay: 0.16s; }
+    .reveal-delay-3 { transition-delay: 0.24s; }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 4.5rem;
+    }
+
+    .avatar {
+      width: clamp(140px, 38vw, 200px);
+      height: clamp(140px, 38vw, 200px);
+      margin: 0 auto 1.75rem;
+      border-radius: 50%;
+      background: var(--gradient);
+      display: grid;
+      place-items: center;
+      font-size: clamp(2.5rem, 8vw, 3.75rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+      box-shadow:
+        0 0              0 4px var(--bg),
+        0 0              0 5px rgba(255, 255, 255, 0.08),
+        0 24px           48px -12px rgba(99, 102, 241, 0.45),
+        0 12px           24px -8px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .avatar::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.35), transparent 40%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.65rem;
+      font-size: clamp(1.85rem, 5vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(180deg, #fff 0%, #b8bfd4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero .tagline {
+      margin: 0 auto;
+      max-width: 34rem;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      margin: 0 0 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cards {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 4.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .cards {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.25rem;
+      transition:
+        transform 0.35s var(--ease-out),
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(99, 102, 241, 0.35);
+      box-shadow: 0 20px 40px -24px rgba(99, 102, 241, 0.5);
+    }
+
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      display: grid;
+      place-items: center;
+      margin-bottom: 1rem;
+      font-size: 1.25rem;
+    }
+
+    .card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 4.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .stats {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1rem;
+      text-align: center;
+      transition: border-color 0.3s ease;
+    }
+
+    .stat:hover {
+      border-color: rgba(34, 211, 238, 0.2);
+    }
+
+    .stat-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: clamp(1.75rem, 5vw, 2.25rem);
+      font-weight: 500;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .social {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .social a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition:
+        transform 0.25s var(--ease-out),
+        border-color 0.25s ease,
+        background 0.25s ease;
+    }
+
+    .social a:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.12);
+      background: var(--bg-elevated);
+    }
+
+    .social a svg {
+      width: 18px;
+      height: 18px;
+      opacity: 0.9;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="glow-orb glow-orb--1" aria-hidden="true"></div>
+  <div class="glow-orb glow-orb--2" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="avatar reveal">ИК</div>
+      <h1 class="reveal reveal-delay-1">Иван Козлов</h1>
+      <p class="tagline reveal reveal-delay-2">
+        Делаю цифровые продукты с вниманием к деталям. Люблю чистый код, осмысленный дизайн
+        и проекты, которыми действительно пользуются люди.
+      </p>
+    </header>
+
+    <section aria-labelledby="activities-heading">
+      <h2 id="activities-heading" class="section-title reveal">Чем я занимаюсь</h2>
+      <div class="cards">
+        <article class="card reveal">
+          <div class="card-icon" aria-hidden="true">◆</div>
+          <h3>Разработка</h3>
+          <p>Собираю интерфейсы и фронтенд-логику: от прототипа до стабильного релиза.</p>
+        </article>
+        <article class="card reveal reveal-delay-1">
+          <div class="card-icon" aria-hidden="true">◎</div>
+          <h3>Продукт</h3>
+          <p>Помогаю формулировать задачи, приоритеты и метрики так, чтобы результат был измеримым.</p>
+        </article>
+        <article class="card reveal reveal-delay-2">
+          <div class="card-icon" aria-hidden="true">✦</div>
+          <h3>Обучение</h3>
+          <p>Делюсь опытом в менторстве и документации — чтобы команда росла быстрее.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="achievements-heading">
+      <h2 id="achievements-heading" class="section-title reveal">Мои достижения</h2>
+      <div class="stats">
+        <div class="stat reveal">
+          <div class="stat-num" data-target="48" data-suffix="+">0</div>
+          <div class="stat-label">Завершённых проектов</div>
+        </div>
+        <div class="stat reveal reveal-delay-1">
+          <div class="stat-num" data-target="12" data-suffix="">0</div>
+          <div class="stat-label">Лет в профессии</div>
+        </div>
+        <div class="stat reveal reveal-delay-2">
+          <div class="stat-num" data-target="340" data-suffix="+">0</div>
+          <div class="stat-label">Довольных клиентов</div>
+        </div>
+        <div class="stat reveal reveal-delay-3">
+          <div class="stat-num" data-target="7" data-suffix="">0</div>
+          <div class="stat-label">Наград и публикаций</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p class="section-title reveal" style="text-align: center; border: none; padding: 0; margin-bottom: 1.25rem;">Связаться</p>
+      <div class="social reveal">
+        <a href="https://t.me/username" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+          Telegram
+        </a>
+        <a href="https://github.com/username" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+          GitHub
+        </a>
+        <a href="https://linkedin.com/in/username" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          LinkedIn
+        </a>
+        <a href="mailto:hello@example.com" aria-label="Электронная почта">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Email
+        </a>
+      </div>
+      <p class="footer-note">Замените имя, тексты, цифры и ссылки на свои.</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function revealOnScroll() {
+        var reveals = document.querySelectorAll(".reveal");
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) {
+                e.target.classList.add("visible");
+              }
+            });
+          },
+          { root: null, rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+        );
+        reveals.forEach(function (el) {
+          io.observe(el);
+        });
+      }
+
+      function easeOutExpo(t) {
+        return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      }
+
+      function animateCounter(el, target, suffix, duration) {
+        var start = 0;
+        var startTime = null;
+
+        function step(ts) {
+          if (startTime === null) startTime = ts;
+          var p = Math.min((ts - startTime) / duration, 1);
+          var eased = easeOutExpo(p);
+          var val = Math.round(start + (target - start) * eased);
+          el.textContent = val + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function initCounters() {
+        var statNums = document.querySelectorAll(".stat-num[data-target]");
+        var fired = new WeakSet();
+
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              var el = entry.target;
+              if (fired.has(el)) return;
+              fired.add(el);
+              var target = parseInt(el.getAttribute("data-target"), 10);
+              var suffix = el.getAttribute("data-suffix") || "";
+              if (prefersReduced) {
+                el.textContent = target + suffix;
+                return;
+              }
+              animateCounter(el, target, suffix, 1800);
+            });
+          },
+          { threshold: 0.35 }
+        );
+
+        statNums.forEach(function (n) {
+          observer.observe(n);
+        });
+      }
+
+      revealOnScroll();
+      initCounters();
+
+      if (prefersReduced) {
+        document.querySelectorAll(".reveal").forEach(function (el) {
+          el.classList.add("visible");
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
